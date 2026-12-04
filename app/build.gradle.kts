@@ -25,7 +25,6 @@ import extension.environmentOrGradleValue
 import extension.locales
 import extension.setupDependencyInjection
 import extension.testCommonDependencies
-import org.sonarqube.gradle.SonarResolverTask
 import java.util.Locale
 
 plugins {
@@ -341,11 +340,6 @@ androidComponents {
     configureLicensesTasks(reportingExtension)
 }
 
-// Configure the SonarQube plugin to wait for the resource generation tasks to complete before running the analysis.
-tasks.withType<SonarResolverTask>().configureEach {
-    dependsOn("generateGplayDebugResValues")
-}
-
 setupDependencyInjection(generateNodeFactories = false)
 
 dependencies {
@@ -375,6 +369,9 @@ dependencies {
     if (ModulesConfig.pushProvidersConfig.includeUnifiedPush) {
         implementation(projects.libraries.pushproviders.unifiedpush)
     }
+
+    // The native call's PostHog client. F-Droid builds must not include PostHog, see https://github.com/element-hq/element-x-android/issues/7801
+    "gplayImplementation"(projects.features.callnative.posthog)
 
     // Google Play Services fused location backend. Discovered at runtime via ServiceLoader by the
     // location feature.

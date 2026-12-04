@@ -8,7 +8,6 @@
 
 package io.element.android.features.home.impl.roomlist
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -181,7 +180,7 @@ private fun RoomListModalBottomSheetContent(
                     style = MaterialTheme.typography.bodyLarge,
                 )
             },
-            modifier = Modifier.clickable { onRoomSettingsClick() },
+            onClick = onRoomSettingsClick,
             leadingContent = ListItemContent.Icon(
                 iconSource = IconSource.Vector(
                     CompoundIcons.Settings(),
@@ -194,7 +193,7 @@ private fun RoomListModalBottomSheetContent(
                 content = {
                     Text(text = stringResource(CommonStrings.action_report_room))
                 },
-                modifier = Modifier.clickable { onReportRoomClick() },
+                onClick = onReportRoomClick,
                 leadingContent = ListItemContent.Icon(
                     iconSource = IconSource.Vector(
                         CompoundIcons.ChatProblem(),
@@ -207,7 +206,7 @@ private fun RoomListModalBottomSheetContent(
             content = {
                 Text(text = stringResource(CommonStrings.action_leave_room))
             },
-            modifier = Modifier.clickable { onLeaveRoomClick() },
+            onClick = onLeaveRoomClick,
             leadingContent = ListItemContent.Icon(
                 iconSource = IconSource.Vector(
                     CompoundIcons.Leave(),

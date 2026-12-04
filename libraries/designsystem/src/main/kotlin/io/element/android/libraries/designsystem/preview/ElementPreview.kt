@@ -47,7 +47,7 @@ fun ElementPreview(
     LocalScPreferencesStore = NotExactlyACompositionLocal(PreviewScPreferencesStore)
     CompositionLocalProvider(
         LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler {
-            ResourcesCompat.getDrawable(context.resources, drawableFallbackForImages, null)!!.asImage()
+            checkNotNull(ResourcesCompat.getDrawable(context.resources, drawableFallbackForImages, null)).asImage()
         }
     ) {
         ScTheme(theme = theme) {

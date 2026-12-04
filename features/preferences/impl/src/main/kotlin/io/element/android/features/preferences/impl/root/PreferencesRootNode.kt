@@ -41,6 +41,7 @@ class PreferencesRootNode(
         fun navigateToAnalyticsSettings()
         fun navigateToAbout()
         fun navigateToDeveloperSettings()
+        fun navigateToMessageTextSize()
         fun navigateToLockScreenSettings()
         fun navigateToScTweaks(scPrefScreen: ScPrefScreen?) // SC
         fun navigateToMediaSettings()
@@ -84,6 +85,7 @@ class PreferencesRootNode(
             onOpenLocationSettings = callback::navigateToLocationSettings,
             onOpenLabs = callback::navigateToLabs,
             navigateToScTweaks = callback::navigateToScTweaks,
+            onOpenMessageTextSize = callback::navigateToMessageTextSize,
             onOpenLockScreenSettings = callback::navigateToLockScreenSettings,
             onOpenRageShake = callback::navigateToBugReport,
             onSecureBackupClick = callback::navigateToSecureBackup,

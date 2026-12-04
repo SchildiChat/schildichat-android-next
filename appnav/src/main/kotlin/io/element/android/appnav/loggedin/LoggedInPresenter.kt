@@ -136,7 +136,7 @@ class LoggedInPresenter(
         LaunchedEffect(networkConnectivity) {
             if (networkConnectivity == NetworkStatus.Connected) {
                 // Refresh homeserver capabilities when the network is back
-                matrixClient.homeserverCapabilities().refresh()
+                matrixClient.homeserverCapabilities.refresh()
             }
         }
 

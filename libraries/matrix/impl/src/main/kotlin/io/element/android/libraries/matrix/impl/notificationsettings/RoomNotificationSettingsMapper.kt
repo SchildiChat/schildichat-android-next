@@ -23,6 +23,7 @@ object RoomNotificationSettingsMapper {
     fun mapMode(mode: RustRoomNotificationMode): RoomNotificationMode =
         when (mode) {
             RustRoomNotificationMode.ALL_MESSAGES -> RoomNotificationMode.ALL_MESSAGES
+            RustRoomNotificationMode.ALL_MESSAGES_SILENT -> RoomNotificationMode.ALL_MESSAGES // SC: No separate silent mode in the UI.
             RustRoomNotificationMode.MENTIONS_AND_KEYWORDS_ONLY -> RoomNotificationMode.MENTIONS_AND_KEYWORDS_ONLY
             RustRoomNotificationMode.MUTE -> RoomNotificationMode.MUTE
         }

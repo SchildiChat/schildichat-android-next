@@ -50,11 +50,12 @@ import io.element.android.libraries.matrix.impl.util.EmoteEventContent
 import io.element.android.libraries.matrix.impl.util.MessageEventContent
 import io.element.android.libraries.matrix.impl.util.NoticeEventContent
 import io.element.android.libraries.matrix.impl.util.ScMessageEventContent
+import io.element.android.libraries.matrix.impl.util.mxCallbackFlow
 import io.element.android.services.toolbox.api.systemclock.SystemClock
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
@@ -63,6 +64,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -73,6 +75,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.matrix.rustcomponents.sdk.EditedContent
 import org.matrix.rustcomponents.sdk.FormattedBody
+import org.matrix.rustcomponents.sdk.FullyReadEventIdListener
 import org.matrix.rustcomponents.sdk.GalleryUploadParameters
 import org.matrix.rustcomponents.sdk.MessageFormat
 import org.matrix.rustcomponents.sdk.NoticeMessageContent
@@ -153,7 +156,9 @@ class RustTimeline(
     init {
         when (mode) {
             is Timeline.Mode.Live, is Timeline.Mode.FocusedOnEvent -> coroutineScope.fetchMembers()
-            else -> Unit
+            Timeline.Mode.PinnedEvents,
+            Timeline.Mode.Media,
+            is Timeline.Mode.Thread -> Unit
         }
 
         if (mode == Timeline.Mode.Live) {
@@ -183,6 +188,15 @@ class RustTimeline(
     override val onSyncedEventReceived: Flow<Unit> = _onSyncedEventReceived
         .onStart { timelineItemsSubscriber.subscribeIfNeeded() }
         .onCompletion { timelineItemsSubscriber.unsubscribeIfNeeded() }
+
+    override val fullyReadEventIdFlow: Flow<EventId?> = mxCallbackFlow {
+        channel.trySend(inner.fullyReadEventId()?.let(::EventId))
+        inner.subscribeToFullyReadEventId(object : FullyReadEventIdListener {
+            override fun onUpdate(eventId: String?) {
+                channel.trySend(eventId?.let(::EventId))
+            }
+        })
+    }.flowOn(dispatcher)
 
     override suspend fun sendReadReceipt(eventId: EventId, receiptType: ReceiptType): Result<Unit> = withContext(dispatcher) {
         runCatchingExceptions {
@@ -228,6 +242,15 @@ class RustTimeline(
         }
     }
 
+    /**
+     * Each emission adds loading indicators with a new timestamp, and a displayed loading indicator paginates again when its timestamp changes.
+     * Starting a pagination must not emit: the pagination it would trigger would be rejected, since one is already running. Finishing it must,
+     * so the timeline paginates again if the loading indicator is still displayed (i.e. the pagination didn't bring new events).
+     */
+    private fun Flow<Timeline.PaginationStatus>.ignorePaginationStart(): Flow<Timeline.PaginationStatus> {
+        return distinctUntilChanged { old, new -> new.isPaginating && new.hasMoreToLoad == old.hasMoreToLoad }
+    }
+
     private fun canPaginate(direction: Timeline.PaginationDirection): Boolean {
         return when (direction) {
             Timeline.PaginationDirection.BACKWARDS -> backwardPaginationStatus.value.canPaginate
@@ -237,8 +260,8 @@ class RustTimeline(
 
     override val timelineItems: Flow<List<MatrixTimelineItem>> = combine(
         _timelineItems,
-        backwardPaginationStatus,
-        forwardPaginationStatus,
+        backwardPaginationStatus.ignorePaginationStart(),
+        forwardPaginationStatus.ignorePaginationStart(),
         joinedRoom.roomInfoFlow.map { RoomTimelineInfo(it.creators, it.isDm, it.joinRule, it.isEncrypted) }.distinctUntilChanged(),
     ) {
         timelineItems,
@@ -247,7 +270,7 @@ class RustTimeline(
         roomInfo,
         ->
         withContext(dispatcher) {
-            val (roomCreators, isDm, joinRule, isEncrypted) = roomInfo
+            val (roomCreators, isDm) = roomInfo
             timelineItems
                 .let { items ->
                     roomBeginningPostProcessor.process(
@@ -286,6 +309,8 @@ class RustTimeline(
     private fun CoroutineScope.fetchMembers() = launch(dispatcher) {
         try {
             inner.fetchMembers()
+        } catch (e: CancellationException) {
+            throw e
         } catch (exception: Exception) {
             Timber.tag(loggerTag).e(exception, "Error fetching members for room ${joinedRoom.roomId}")
         }
@@ -394,7 +419,7 @@ class RustTimeline(
                 skipCaptionAutoformat = plaintext,
                 mentions = null,
             )
-            withContext(Dispatchers.IO) {
+            withContext(dispatcher) {
                 inner.edit(
                     newContent = editedContent,
                     eventOrTransactionId = eventOrTransactionId.toRustEventOrTransactionId(),

@@ -26,6 +26,7 @@ import chat.schildi.lib.preferences.ScPrefs
 import chat.schildi.lib.preferences.value
 import com.beeper.android.messageformat.MatrixBodyParseResult
 import io.element.android.compound.theme.ElementTheme
+import io.element.android.features.messages.impl.timeline.LocalTimelineEventRendererConfig
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemLocationContent
 import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.textcomposer.ElementRichTextEditorStyle
@@ -83,7 +84,7 @@ fun ScTimelineItemLocationView(
                 }
                 EditorStyledText(
                     text = text,
-                    style = ElementRichTextEditorStyle.textStyle(),
+                    style = ElementRichTextEditorStyle.textStyle(fontScale = LocalTimelineEventRendererConfig.current.fontScale),
                     onTextLayout = ContentAvoidingLayout.measureLegacyLastTextLine(
                         onContentLayoutChange = onContentLayoutChange,
                         extraWidth = ICON_RESERVED_WIDTH

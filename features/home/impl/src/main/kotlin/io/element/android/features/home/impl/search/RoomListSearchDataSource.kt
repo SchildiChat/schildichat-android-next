@@ -36,7 +36,7 @@ class RoomListSearchDataSource(
     roomListService: RoomListService,
     coroutineDispatchers: CoroutineDispatchers,
     scPreferencesStore: ScPreferencesStore,
-    private val roomSummaryFactory: RoomListRoomSummaryFactory,
+    roomSummaryFactory: RoomListRoomSummaryFactory,
 ) {
     @AssistedFactory
     interface Factory {

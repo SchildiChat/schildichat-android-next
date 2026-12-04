@@ -51,7 +51,7 @@ import java.util.Optional
 class TimelineController(
     private val room: JoinedRoom,
     @LiveTimeline private val liveTimeline: Timeline,
-    @RoomCoroutineScope private val roomCoroutineScope: CoroutineScope,
+    @RoomCoroutineScope roomCoroutineScope: CoroutineScope,
     private val scPreferencesStore: ScPreferencesStore,
     dispatchers: CoroutineDispatchers,
 ) : Closeable {

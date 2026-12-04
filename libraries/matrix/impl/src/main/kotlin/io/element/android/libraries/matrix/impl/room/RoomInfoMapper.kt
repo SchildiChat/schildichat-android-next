@@ -92,7 +92,6 @@ class RoomInfoMapper {
             privilegedCreatorRole = it.privilegedCreatorsRole,
             isLowPriority = it.isLowPriority,
             activeCallIntentConsensus = it.activeRoomCallConsensusIntent.map(),
-            fullyReadEventId = it.fullyReadEventId?.let(::EventId)
         )
     }
 }
@@ -106,6 +105,7 @@ fun RustMembership.map(): CurrentUserMembership = when (this) {
 }
 
 fun RustRoomNotificationMode.map(): RoomNotificationMode = when (this) {
+    RustRoomNotificationMode.ALL_MESSAGES_SILENT, // SC
     RustRoomNotificationMode.ALL_MESSAGES -> RoomNotificationMode.ALL_MESSAGES
     RustRoomNotificationMode.MENTIONS_AND_KEYWORDS_ONLY -> RoomNotificationMode.MENTIONS_AND_KEYWORDS_ONLY
     RustRoomNotificationMode.MUTE -> RoomNotificationMode.MUTE

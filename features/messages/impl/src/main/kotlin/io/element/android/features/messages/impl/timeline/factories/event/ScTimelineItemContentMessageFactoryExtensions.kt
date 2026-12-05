@@ -153,8 +153,11 @@ fun matrixBodyFormatter(
             handleWebLinkClick = safeOnLinkClick,
         ) {
             override fun formatUserMention(mention: MatrixToLink.UserMention, context: FormatContext) = listOfNotNull(
-                clickableMatrixToLinkAnnotation(mention) { interceptLinkClicks(context) },
-                SpanStyle(
+                clickableMatrixToLinkAnnotation(
+                    mention,
+                    if (mention.isAutoLink) TextLinkStyles(style = SpanStyle(color = linkColor)) else TextLinkStyles(),
+                ) { interceptLinkClicks(context) },
+                if (mention.isAutoLink) null else SpanStyle(
                     color = if (sessionId?.value == mention.userId) mentionHighlightColor else mentionColor,
                     fontWeight = FontWeight.Bold,
                 ),
@@ -201,6 +204,9 @@ fun matrixBodyDrawStyle(sessionId: SessionId? = LocalSessionId.current): MatrixB
                 )
             },
             drawBehindUserMention = { mention, position ->
+                if (mention.isAutoLink) {
+                    return@MatrixBodyDrawStyle
+                }
                 val color = if (sessionId?.value == mention.userId) {
                     mentionHighlightColor
                 } else {

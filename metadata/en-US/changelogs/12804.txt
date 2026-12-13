@@ -1,0 +1,2 @@
+- Update codebase to Element X v26.12.0
+- Auto-linkify Matrix user IDs in message content

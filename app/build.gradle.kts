@@ -44,8 +44,8 @@ android {
     defaultConfig {
         //applicationId = BuildTimeConfig.APPLICATION_ID
         applicationId = "chat.schildi.android"
-        versionCode = 1270
-        versionName = "0.11.9-ex_26_11_1"
+        versionCode = 1280
+        versionName = "0.11.10-ex_26_12_0"
         targetSdk = Versions.TARGET_SDK
 
         // Used by the activity-alias ".ElementLinksActivity" in AndroidManifest.xml
@@ -219,7 +219,7 @@ android {
 // SC: downstream package name and versioning, overriding Element default config while reducing merge conflicts
 val scVersionMajor = 0
 val scVersionMinor = 11
-val scVersionPatch = 9
+val scVersionPatch = 10
 // Following val is set by increment_version.sh based on the values above
 val scVersionMain = "0.7.6"
 android {
@@ -230,8 +230,8 @@ android {
         // Common upstream overrides across all sc variants - only one flavor for this dimension to ensure it's picked up!
         create("sc") {
             dimension = "package"
-            versionCode = 1270
-            versionName = "0.11.9-ex_26_11_1"
+            versionCode = 1280
+            versionName = "0.11.10-ex_26_12_0"
             isDefault = true
         }
         // SC variants for different release tracks. Cannot do actual release types for those since fdroid build tools always want `release` builds.

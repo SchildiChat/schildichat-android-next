@@ -39,6 +39,7 @@ object MessageEventContent {
                         TextMessageContent(
                             body = body,
                             formatted = null,
+                            urlPreviews = null,
                         )
                     ),
                     body = body,

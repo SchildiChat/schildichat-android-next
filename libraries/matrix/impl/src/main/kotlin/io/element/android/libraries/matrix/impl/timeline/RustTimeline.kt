@@ -462,7 +462,7 @@ class RustTimeline(
         inReplyToEventId: EventId?,
     ): Result<MediaUploadHandler> {
         Timber.tag(loggerTag).d("Sending image ${file.path.hash()}")
-        return sendAttachment(listOfNotNull(file, thumbnailFile)) {
+        return sendAttachment {
             inner.sendImage(
                 params = UploadParameters(
                     source = UploadSource.File(file.path),
@@ -490,7 +490,7 @@ class RustTimeline(
         inReplyToEventId: EventId?,
     ): Result<MediaUploadHandler> {
         Timber.tag(loggerTag).d("Sending video ${file.path.hash()}")
-        return sendAttachment(listOfNotNull(file, thumbnailFile)) {
+        return sendAttachment {
             inner.sendVideo(
                 params = UploadParameters(
                     source = UploadSource.File(file.path),
@@ -517,7 +517,7 @@ class RustTimeline(
         inReplyToEventId: EventId?,
     ): Result<MediaUploadHandler> {
         Timber.tag(loggerTag).d("Sending audio ${file.path.hash()}")
-        return sendAttachment(listOf(file)) {
+        return sendAttachment {
             inner.sendAudio(
                 params = UploadParameters(
                     source = UploadSource.File(file.path),
@@ -543,7 +543,7 @@ class RustTimeline(
         inReplyToEventId: EventId?,
     ): Result<MediaUploadHandler> {
         Timber.tag(loggerTag).d("Sending file ${file.path.hash()}")
-        return sendAttachment(listOf(file)) {
+        return sendAttachment {
             inner.sendFile(
                 params = UploadParameters(
                     source = UploadSource.File(file.path),
@@ -603,7 +603,7 @@ class RustTimeline(
         waveform: List<Float>,
         inReplyToEventId: EventId?,
     ): Result<MediaUploadHandler> {
-        return sendAttachment(listOf(file)) {
+        return sendAttachment {
             inner.sendVoiceMessage(
                 params = UploadParameters(
                     source = UploadSource.File(file.path),
@@ -627,15 +627,7 @@ class RustTimeline(
         inReplyToEventId: EventId?,
     ): Result<MediaUploadHandler> {
         Timber.d("Sending gallery with ${items.size} items")
-        val allFiles = items.flatMap { item ->
-            when (item) {
-                is GalleryItemInfo.Image -> listOfNotNull(item.file, item.thumbnailFile)
-                is GalleryItemInfo.Video -> listOfNotNull(item.file, item.thumbnailFile)
-                is GalleryItemInfo.Audio -> listOf(item.file)
-                is GalleryItemInfo.MediaFile -> listOf(item.file)
-            }
-        }
-        return sendGalleryAttachment(allFiles) {
+        return sendGalleryAttachment {
             inner.sendGallery(
                 params = GalleryUploadParameters(
                     caption = caption,
@@ -650,9 +642,9 @@ class RustTimeline(
         }
     }
 
-    private fun sendGalleryAttachment(files: List<File>, handle: () -> org.matrix.rustcomponents.sdk.SendGalleryJoinHandle): Result<MediaUploadHandler> {
+    private fun sendGalleryAttachment(handle: () -> org.matrix.rustcomponents.sdk.SendGalleryJoinHandle): Result<MediaUploadHandler> {
         return runCatchingExceptions {
-            GalleryMediaUploadHandlerImpl(files, handle())
+            GalleryMediaUploadHandlerImpl(handle())
         }
     }
 
@@ -719,9 +711,9 @@ class RustTimeline(
         }
     }
 
-    private fun sendAttachment(files: List<File>, handle: () -> SendAttachmentJoinHandle): Result<MediaUploadHandler> {
+    private fun sendAttachment(handle: () -> SendAttachmentJoinHandle): Result<MediaUploadHandler> {
         return runCatchingExceptions {
-            MediaUploadHandlerImpl(files, handle())
+            MediaUploadHandlerImpl(handle())
         }
     }
 

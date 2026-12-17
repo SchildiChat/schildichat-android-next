@@ -88,7 +88,7 @@ class UrlPreviewProvider(
         try {
             file.parentFile?.mkdirs() ?: kotlin.run {
                 logger.e("Failed to create url preview directory")
-                return
+                return@withLock
             }
             val cacheEntry = UrlPreviewFileCache(
                 url = url,

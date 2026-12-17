@@ -92,6 +92,7 @@ import io.element.android.libraries.matrix.api.core.toThreadId
 import io.element.android.libraries.matrix.api.encryption.EncryptionService
 import io.element.android.libraries.matrix.api.encryption.identity.IdentityState
 import io.element.android.libraries.matrix.api.permalink.PermalinkParser
+import io.element.android.libraries.matrix.api.permalink.ShareableLinkBuilder
 import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.RoomInfo
 import io.element.android.libraries.matrix.api.room.RoomMembersState
@@ -145,6 +146,7 @@ class MessagesPresenter(
     private val buildMeta: BuildMeta,
     @Assisted private val timelineController: TimelineController,
     private val permalinkParser: PermalinkParser,
+    private val shareableLinkBuilder: ShareableLinkBuilder,
     private val analyticsService: AnalyticsService,
     private val encryptionService: EncryptionService,
     private val featureFlagService: FeatureFlagService,
@@ -201,9 +203,7 @@ class MessagesPresenter(
         val canOpenThreadList by featureFlagService.isFeatureEnabledFlow(FeatureFlags.Threads).collectAsState(initial = false)
         val isCurrentlySharingLiveLocationInRoom by remember { liveLocationShareManager.isCurrentlySharing(room.roomId) }.collectAsState()
 
-        val userEventPermissions by room.permissionsAsState(UserEventPermissions.DEFAULT) { perms ->
-            perms.userEventPermissions()
-        }
+        val userEventPermissions by room.userEventPermissionsAsState()
 
         val roomAvatar by remember {
             derivedStateOf { roomInfo.avatarData() }
@@ -555,7 +555,8 @@ class MessagesPresenter(
             val memberList = when (val memberState = room.membersStateFlow.value) {
                 is RoomMembersState.Ready -> memberState.roomMembers
                 is RoomMembersState.Error -> memberState.prevRoomMembers.orEmpty()
-                else -> emptyList()
+                RoomMembersState.Unknown,
+                is RoomMembersState.Pending -> emptyList()
             }
 
             val member = memberList.first { it.userId != room.sessionId }
@@ -699,7 +700,7 @@ class MessagesPresenter(
 
     private suspend fun handleCopyLink(event: TimelineItem.Event) {
         event.eventId ?: return
-        room.getPermalinkFor(event.eventId).fold(
+        shareableLinkBuilder.forEvent(room, event.eventId).fold(
             onSuccess = { permalink ->
                 clipboardHelper.copyPlainText(permalink) {
                     snackbarDispatcher.post(SnackbarMessage(CommonStrings.common_link_copied_to_clipboard))

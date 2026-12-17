@@ -38,7 +38,7 @@ internal class RustRoomListService(
     private val roomListFactory: RoomListFactory,
     private val roomSyncSubscriber: RoomSyncSubscriber,
     private val scPreferencesStore: ScPreferencesStore,
-    private val sessionCoroutineScope: CoroutineScope,
+    sessionCoroutineScope: CoroutineScope,
 ) : RoomListService {
     private val _isInitialSyncDone = AtomicBoolean(false)
     override val isInitialSyncDone: Boolean get() = _isInitialSyncDone.get()

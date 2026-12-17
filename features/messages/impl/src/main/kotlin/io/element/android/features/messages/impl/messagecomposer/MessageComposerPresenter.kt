@@ -57,7 +57,7 @@ import io.element.android.libraries.featureflag.api.FeatureFlags
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.ThreadId
 import io.element.android.libraries.matrix.api.core.UserId
-import io.element.android.libraries.matrix.api.permalink.PermalinkBuilder
+import io.element.android.libraries.matrix.api.permalink.MentionLinkBuilder
 import io.element.android.libraries.matrix.api.permalink.PermalinkParser
 import io.element.android.libraries.matrix.api.room.IntentionalMention
 import io.element.android.libraries.matrix.api.room.JoinedRoom
@@ -137,7 +137,7 @@ class MessageComposerPresenter(
     private val richTextEditorStateFactory: RichTextEditorStateFactory,
     private val roomAliasSuggestionsDataSource: RoomAliasSuggestionsDataSource,
     private val permalinkParser: PermalinkParser,
-    private val permalinkBuilder: PermalinkBuilder,
+    private val mentionLinkBuilder: MentionLinkBuilder,
     permissionsPresenterFactory: PermissionsPresenter.Factory,
     private val draftService: ComposerDraftService,
     private val mentionSpanProvider: MentionSpanProvider,
@@ -400,13 +400,14 @@ class MessageComposerPresenter(
                                     richTextEditorState.insertAtRoomMentionAtSuggestion()
                                 }
                                 is ResolvedSuggestion.Member -> {
+                                    //val text = suggestion.roomMember.userId.value
                                     val text = mentionSpanProvider.userDisplayName(suggestion.roomMember.userId)
-                                    val link = permalinkBuilder.permalinkForUser(suggestion.roomMember.userId).getOrNull() ?: return@launch
+                                    val link = mentionLinkBuilder.forUser(suggestion.roomMember.userId).getOrNull() ?: return@launch
                                     richTextEditorState.insertMentionAtSuggestion(text = text, link = link)
                                 }
                                 is ResolvedSuggestion.Alias -> {
                                     val text = suggestion.roomAlias.value
-                                    val link = permalinkBuilder.permalinkForRoomAlias(suggestion.roomAlias).getOrNull() ?: return@launch
+                                    val link = mentionLinkBuilder.forRoomAlias(suggestion.roomAlias).getOrNull() ?: return@launch
                                     richTextEditorState.insertMentionAtSuggestion(text = text, link = link)
                                 }
                                 is ResolvedSuggestion.Command -> {
@@ -852,7 +853,7 @@ class MessageComposerPresenter(
                 .orEmpty()
             Message(html = html, markdown = markdown, intentionalMentions = mentions)
         } else {
-            val markdown = markdownTextEditorState.getMessageMarkdown(permalinkBuilder, mentionSpanProvider::userDisplayName)
+            val markdown = markdownTextEditorState.getMessageMarkdown(mentionLinkBuilder, mentionSpanProvider::userDisplayName)
             val mentions = if (withMentions) {
                 markdownTextEditorState.getMentions()
             } else {
@@ -869,7 +870,7 @@ class MessageComposerPresenter(
     ) = launch {
         showTextFormatting = enabled
         if (showTextFormatting) {
-            val markdown = markdownTextEditorState.getMessageMarkdown(permalinkBuilder, mentionSpanProvider::userDisplayName)
+            val markdown = markdownTextEditorState.getMessageMarkdown(mentionLinkBuilder, mentionSpanProvider::userDisplayName)
             richTextEditorState.setMarkdown(markdown)
             richTextEditorState.requestFocus()
             analyticsService.captureInteraction(Interaction.Name.MobileRoomComposerFormattingEnabled)

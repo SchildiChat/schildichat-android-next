@@ -25,7 +25,7 @@ import androidx.compose.runtime.setValue
 import io.element.android.libraries.matrix.api.core.RoomIdOrAlias
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.core.toRoomIdOrAlias
-import io.element.android.libraries.matrix.api.permalink.PermalinkBuilder
+import io.element.android.libraries.matrix.api.permalink.MentionLinkBuilder
 import io.element.android.libraries.matrix.api.room.IntentionalMention
 import io.element.android.libraries.textcomposer.components.markdown.StableCharSequence
 import io.element.android.libraries.textcomposer.mentions.MentionSpanProvider
@@ -140,7 +140,7 @@ class MarkdownTextEditorState(
     }
 
     fun getMessageMarkdown(
-        permalinkBuilder: PermalinkBuilder,
+        mentionLinkBuilder: MentionLinkBuilder,
         mentionDisplayName: (UserId) -> String = { it.value }, // SC
     ): String {
         val charSequence = text.value()
@@ -154,7 +154,7 @@ class MarkdownTextEditorState(
                         val end = charSequence.getSpanEnd(mention)
                         when (mention.type) {
                             is MentionType.User -> {
-                                permalinkBuilder.permalinkForUser(mention.type.userId).getOrNull()?.let { link ->
+                                mentionLinkBuilder.forUser(mention.type.userId).getOrNull()?.let { link ->
                                     replace(start, end, "[${mentionDisplayName(mention.type.userId)}]($link)")
                                 }
                             }
@@ -164,7 +164,7 @@ class MarkdownTextEditorState(
                             is MentionType.Room -> {
                                 val roomIdOrAlias = mention.type.roomIdOrAlias
                                 if (roomIdOrAlias is RoomIdOrAlias.Alias) {
-                                    permalinkBuilder.permalinkForRoomAlias(roomIdOrAlias.roomAlias).getOrNull()?.let { link ->
+                                    mentionLinkBuilder.forRoomAlias(roomIdOrAlias.roomAlias).getOrNull()?.let { link ->
                                         replace(start, end, "[${roomIdOrAlias.roomAlias}]($link)")
                                     }
                                 }
